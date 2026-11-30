@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maverick | متابعة السيشنات</title>
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --navy:#0b1f3a; --accent:#f28c28; --good:#16a34a; --warn:#d97706; --bad:#dc2626; --info:#2563eb;
+  --r:16px; --shadow:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.05);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b1220; --card:#131c2e; --ink:#e6ebf5; --muted:#93a0b8; --line:#243049; --shadow:none; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:3px solid var(--accent);
+  padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:1.15rem;margin:0;font-weight:800;letter-spacing:.5px;flex:1}
+header h1 small{font-weight:600;opacity:.75;margin-inline-start:8px;font-size:.8rem}
+.icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:1.1rem;cursor:pointer}
+.icon-btn:hover{background:rgba(255,255,255,.22)}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+nav.top{display:none;gap:6px}
+nav a{color:inherit;text-decoration:none}
+nav.top a{padding:8px 14px;border-radius:12px;font-weight:600;color:#cbd5e1}
+nav.top a.on,nav.top a:hover{background:rgba(255,255,255,.14);color:#fff}
+nav.bottom{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom a{flex:1;text-align:center;padding:9px 2px 8px;font-size:.72rem;color:var(--muted);font-weight:600}
+nav.bottom a b{display:block;font-size:1.25rem;line-height:1.2}
+nav.bottom a.on{color:var(--accent)}
+@media (min-width:900px){ nav.top{display:flex} nav.bottom{display:none} body{padding-bottom:30px} }
+main{max-width:1180px;margin:0 auto;padding:18px 14px}
+h2{font-size:1.25rem;margin:0 0 12px;font-weight:800}
+h3{font-size:1rem;margin:0 0 10px;font-weight:700}
+.sec{margin-top:26px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi{border-top:4px solid var(--accent)}
+.kpi .l{font-size:.78rem;color:var(--muted);font-weight:600}
+.kpi .v{font-size:1.9rem;font-weight:800;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .kpi .v{color:#fff} }
+.kpi.good{border-top-color:var(--good)}.kpi.warn{border-top-color:var(--warn)}.kpi.bad{border-top-color:var(--bad)}.kpi.info{border-top-color:var(--info)}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.cards{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}
+.btn.accent{background:var(--accent);color:#1a1205}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:.85rem;border-radius:10px}
+.btn.danger{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--line);color:var(--ink)}
+.badge.Active{background:#dcfce7;color:#166534}.badge.Renew{background:#fef3c7;color:#92400e}
+.badge.Finished{background:#fee2e2;color:#991b1b}.badge.Frozen{background:#dbeafe;color:#1e40af}.badge.Dropped{background:#e2e8f0;color:#334155}
+.badge.ok{background:#dcfce7;color:#166534}.badge.wait{background:#fef3c7;color:#92400e}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#f6b25f)}
+.bar.green i{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.sb{justify-content:space-between}
+.muted{color:var(--muted);font-size:.85rem}
+.stu{display:grid;gap:8px}
+.stu .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.stu .name{font-weight:800;font-size:1.02rem}
+.stu .meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.stu{cursor:pointer;transition:transform .12s}.stu:hover{transform:translateY(-2px)}
+form.f{display:grid;gap:14px}
+.fld{display:grid;gap:5px}
+.fld>span{font-size:.85rem;font-weight:700;color:var(--muted)}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:60px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.Present[aria-pressed=true]{background:var(--good);border-color:var(--good)}
+.chip.Absent[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.chip.Excused[aria-pressed=true]{background:var(--warn);border-color:var(--warn)}
+.chip.Late[aria-pressed=true]{background:#ea580c;border-color:#ea580c}
+.stars{display:flex;gap:2px;direction:ltr}
+.stars button{font-size:1.9rem;line-height:1;background:none;border:0;cursor:pointer;color:#cbd5e1;padding:0 2px}
+.stars button.on{color:#f5b301}
+.stars.ro button{cursor:default;font-size:1rem}
+.sess{display:grid;gap:12px}
+.sess .who{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sess .who b{font-size:1.05rem}
+.hide{display:none!important}
+.today{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.today .card{border-inline-start:5px solid var(--accent)}
+.today .card.done{border-inline-start-color:var(--good)}
+.time{font-weight:800;font-size:1.1rem;color:var(--accent)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.75rem}
+.chart .col i{width:100%;max-width:46px;background:linear-gradient(180deg,var(--accent),#f6b25f);border-radius:8px 8px 0 0;min-height:2px}
+.hbar{display:grid;grid-template-columns:70px 1fr 34px;gap:8px;align-items:center;font-size:.85rem;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--muted);font-size:.78rem}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
+.dlg{padding:20px;display:grid;gap:14px;max-height:88vh;overflow:auto}
+#toasts{position:fixed;inset-inline:0;bottom:90px;display:grid;gap:8px;justify-items:center;z-index:50;pointer-events:none}
+.toast{background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.err{background:var(--bad)}.toast.ok{background:var(--good)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.note-box{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:.92rem}
+.setup{max-width:520px;margin:30px auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>MAVERICK <small>متابعة السيشنات</small></h1>
+  <nav class="top" id="navTop"></nav>
+  <button class="icon-btn" id="btnSync" title="تحديث">⟳</button>
+  <button class="icon-btn" id="btnSettings" title="إعدادات الربط">⚙</button>
+</header>
+<main id="app"></main>
+<nav class="bottom" id="navBottom"></nav>
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module">
+/* =====================================================================
+   CONFIG: put your Apps Script Web App URL here (or type it in the ⚙ screen).
+   The PIN is never stored in this file - you type it once per device.
+   ===================================================================== */
+const DEFAULT_URL = '';
+
+/* The 20 ready parent-report templates, ordered from best (1) to weakest (20).
+   Edit freely: keep 4 per star band (5★ = 1-4, 4★ = 5-8, 3★ = 9-12, 2★ = 13-16, 1★ = 17-20). */
+const TEMPLATES = [
+  'أداء استثنائي اليوم، الطالب متميز جدًا ومتفاعل بشكل رائع.',
+  'ممتاز! أنجز كل المطلوب بإتقان وفهم الدرس بسرعة.',
+  'تقدم ملحوظ جدًا وإبداع في التطبيق العملي.',
+  'مستوى رائع والتزام تام، جاهز للانتقال للمرحلة التالية.',
+  'أداء جيد جدًا، الطالب مستوعب الدرس ويحتاج لمزيد من التدريب فقط.',
+  'تفاعل جيد جدًا وإنجاز ممتاز للمهام مع تفاصيل بسيطة للتحسين.',
+  'تقدم مستمر ومبشر، نشجعه على الاستمرار بنفس الحماس.',
+  'سيشن جيدة جدًا والتزام واضح بالتعليمات.',
+  'أداء جيد، يحتاج مراجعة بسيطة للدرس في البيت.',
+  'الطالب مستوعب الأساسيات ويحتاج المزيد من التدريب على التطبيق.',
+  'مستوى متوسط، برجاء متابعة حل المهام قبل السيشن القادمة.',
+  'تفاعل مقبول ويحتاج تركيز أكبر أثناء الشرح.',
+  'واجه صعوبة في بعض أجزاء الدرس، نحتاج مراجعتها معًا في البيت.',
+  'المهمة لم تُنجز كاملة، برجاء الاهتمام بالتدريب بين السيشنات.',
+  'قلة تركيز واضحة اليوم، نرجو التواصل لمتابعة السبب.',
+  'المستوى أقل من المتوقع ويحتاج خطة دعم إضافية.',
+  'الأداء ضعيف اليوم ولم يتم إنجاز المطلوب، نرجو الاهتمام والمتابعة.',
+  'عدم الالتزام بالمهام يؤثر على تقدمه، نرجو التواصل معنا.',
+  'يحتاج متابعة عاجلة من ولي الأمر وخطة لتعويض ما فاته.',
+  'المستوى غير مرضٍ حاليًا، نقترح جلسة تواصل مع ولي الأمر لوضع خطة.'
+];
+const BANDS = { 5: [0, 4], 4: [4, 8], 3: [8, 12], 2: [12, 16], 1: [16, 20] };
+const STAR_LABEL = { 5: 'ممتاز', 4: 'جيد جدًا', 3: 'جيد', 2: 'مقبول', 1: 'ضعيف' };
+const STAR_TO_PERF = { 5: 'Excellent', 4: 'Very Good', 3: 'Good', 2: 'Needs Improvement', 1: 'Needs Improvement' };
+const ATT = [['Present', 'حضر'], ['Late', 'متأخر'], ['Absent', 'غاب'], ['Excused', 'معتذر']];
+const TASK = [['Done', 'تم'], ['Partial', 'جزئي'], ['Not Done', 'لم يتم'], ['No Task', 'لا يوجد']];
+const DAY_AR = { Sat: 'السبت', Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة' };
+const STATUS_AR = { Active: 'نشط', 'Renew Soon': 'تجديد قريب', Finished: 'منتهي', Frozen: 'متوقف', Dropped: 'انسحب', 'Setup incomplete': 'بيانات ناقصة' };
+
+// ==LOGIC-START==
+const DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseISO = s => { if (!s) return null; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const addMonths = (d, n) => {
+  const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(d.getDate(), last));
+  return r;
+};
+const daysBetween = (a, b) => Math.round((a - b) / 86400000);
+const num = v => (v === '' || v == null || Number.isNaN(Number(v))) ? null : Number(v);
+const avg = a => { const x = a.filter(v => v != null); return x.length ? x.reduce((p, c) => p + c, 0) / x.length : null; };
+const scheduleDays = s => (String(s || '').match(/Sat|Sun|Mon|Tue|Wed|Thu|Fri/g) || []).map(k => DAYS[k]);
+
+function normalize(raw) {
+  return {
+    students: raw.students.map(s => ({ ...s, start: s.start || '', manual: s.manual || '' })),
+    groups: raw.groups.map(g => ({ ...g, schedule: g.schedule || '', time: g.time || '', start: g.start || '' })),
+    courses: raw.courses.map(c => ({ ...c, total: num(c.total) })),
+    log: raw.log.map(l => ({ ...l, stars: num(l.stars) })),
+    payments: raw.payments.map(p => ({ ...p, amount: num(p.amount) })),
+    plans: raw.plans,
+    rules: raw.rules
+  };
+}
+
+function compute(db, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayISO = toISO(today);
+  const plans = new Map(db.plans.map(p => [p.name, p]));
+  const courses = new Map(db.courses.map(c => [c.name, c]));
+  const gmap = new Map(db.groups.map(g => [g.name, g]));
+  const stuGroup = new Map(db.students.map(s => [s.name, s.group]));
+  const byStudent = new Map();
+  for (const l of db.log) { if (!byStudent.has(l.student)) byStudent.set(l.student, []); byStudent.get(l.student).push(l); }
+  const absentCounts = db.rules.absentCounts === 'Yes';
+  const cnt = (arr, ...k) => arr.filter(r => k.includes(r.att)).length;
+
+  const students = db.students.map(s => {
+    const rows = (byStudent.get(s.name) ?? []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    const plan = plans.get(s.plan);
+    const g = gmap.get(s.group);
+    const course = g ? courses.get(g.course) : undefined;
+    const start = parseISO(s.start);
+    const end = start && plan ? addMonths(start, plan.months) : null;
+    const inPlan = s.start ? rows.filter(r => r.date >= s.start) : [];
+    const attended = cnt(inPlan, 'Present', 'Late'), absent = cnt(inPlan, 'Absent'), excused = cnt(inPlan, 'Excused');
+    const consumed = attended + (absentCounts ? absent : 0);
+    const planSessions = plan?.sessions ?? null;
+    const remaining = planSessions == null ? null : Math.max(planSessions - consumed, 0);
+    const planProgress = planSessions ? Math.min(consumed / planSessions, 1) : null;
+    const courseTotal = course?.total ?? null;
+    const courseAttended = cnt(rows, 'Present', 'Late');
+    const absentAll = cnt(rows, 'Absent');
+    const courseProgress = courseTotal ? Math.min(courseAttended / courseTotal, 1) : null;
+    const courseRemaining = courseTotal ? Math.max(courseTotal - courseAttended, 0) : null;
+    const attendanceRate = courseAttended + absentAll ? courseAttended / (courseAttended + absentAll) : null;
+    const done = rows.filter(r => r.task === 'Done').length, part = rows.filter(r => r.task === 'Partial').length, notd = rows.filter(r => r.task === 'Not Done').length;
+    const taskCompletion = done + part + notd ? (done + 0.5 * part) / (done + part + notd) : null;
+    const avgStars = avg(rows.map(r => r.stars));
+    const daysLeft = end ? daysBetween(end, today) : null;
+    let status;
+    if (s.manual) status = s.manual;
+    else if (!end || remaining == null) status = 'Setup incomplete';
+    else if (remaining === 0 || daysLeft < 0) status = 'Finished';
+    else if (remaining <= db.rules.alertSessions || daysLeft <= db.rules.alertDays) status = 'Renew Soon';
+    else status = 'Active';
+    return { ...s, course: course?.name ?? '', type: g?.type ?? '', end: end ? toISO(end) : '', planSessions, attended, absent, excused, consumed,
+      remaining, planProgress, courseTotal, courseAttended, courseRemaining, courseProgress, attendanceRate, taskCompletion, avgStars,
+      lastSession: rows.length ? rows[rows.length - 1].date : '', daysLeft, status, rows };
+  });
+
+  const days = new Map();   // group -> Set(dates)
+  for (const l of db.log) {
+    const g = stuGroup.get(l.student); if (!g) continue;
+    if (!days.has(g)) days.set(g, new Set());
+    days.get(g).add(l.date);
+  }
+  const groups = db.groups.map(g => {
+    const set = days.get(g.name) ?? new Set();
+    const total = courses.get(g.course)?.total ?? null;
+    const delivered = set.size;
+    return { ...g, students: students.filter(s => s.group === g.name), delivered, total,
+      remaining: total ? Math.max(total - delivered, 0) : null,
+      progress: total ? Math.min(delivered / total, 1) : null,
+      last: [...set].sort().pop() ?? '', days: scheduleDays(g.schedule), loggedToday: set.has(todayISO) };
+  });
+
+  const dow = today.getDay();
+  const onDay = (d, g) => g.days.includes(d) && (!g.start || g.start <= toISO(today)) && !(g.total && g.delivered >= g.total) && g.students.length > 0;
+  const todayList = groups.filter(g => onDay(dow, g)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  const tomorrowList = groups.filter(g => g.days.includes((dow + 1) % 7) && g.students.length > 0 && !(g.total && g.delivered >= g.total))
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+
+  const monthKey = iso => iso.slice(0, 7);
+  const perMonth = new Map();
+  for (const [g, set] of days) for (const d of set) perMonth.set(monthKey(d), (perMonth.get(monthKey(d)) ?? 0) + 1);
+  const months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth() - i, 1); const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; months.push({ key: k, n: perMonth.get(k) ?? 0 }); }
+  const starDist = [5, 4, 3, 2, 1].map(n => ({ n, c: db.log.filter(l => l.stars === n).length }));
+  const stat = k => students.filter(s => s.status === k).length;
+  const year = String(today.getFullYear());
+  const stats = {
+    total: students.length, active: stat('Active'), renew: stat('Renew Soon'), finished: stat('Finished'),
+    held: groups.reduce((a, g) => a + g.delivered, 0), thisMonth: perMonth.get(monthKey(todayISO)) ?? 0,
+    attendance: avg(students.map(s => s.attendanceRate)), stars: avg(db.log.map(l => l.stars)),
+    revenue: db.payments.filter(p => String(p.date).startsWith(year)).reduce((a, p) => a + (p.amount ?? 0), 0)
+  };
+  return { students, groups, todayList, tomorrowList, months, starDist, stats, todayISO };
+}
+
+const normPhone = p => { const d = String(p || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('00')) return d.slice(2); if (d.startsWith('0')) return '20' + d.slice(1); return d; };
+const pct = v => v == null ? '-' : Math.round(v * 100) + '%';
+function reportText(s) {
+  const lines = [`السيد/ة ${s.parentName || 'ولي الأمر'}،`, `تقرير الطالب/ة: ${s.name}${s.course ? ' - ' + s.course : ''}`,
+    `السيشنات المحضورة: ${s.attended} من ${s.planSessions ?? '-'} (المتبقي ${s.remaining ?? '-'})`,
+    `نسبة الحضور: ${pct(s.attendanceRate)} | إنجاز المهام: ${pct(s.taskCompletion)}`];
+  if (s.avgStars != null) lines.push(`متوسط التقييم: ${'★'.repeat(Math.round(s.avgStars))}${'☆'.repeat(5 - Math.round(s.avgStars))} (${s.avgStars.toFixed(1)}/5)`);
+  const last = [...s.rows].reverse().find(r => r.note);
+  if (last) lines.push(`آخر ملاحظة: ${last.note}`);
+  if (s.end) lines.push(`ينتهي الاشتراك: ${s.end}`);
+  return lines.join('\n');
+}
+// ==LOGIC-END==
+
+/* ----------------------------- tiny DOM helper ----------------------------- */
+const h = (tag, props = {}, ...kids) => {
+  const el = document.createElement(tag);
+  let value;
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') value = v;
+    else if (k === 'dataset') Object.assign(el.dataset, v)
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'style') el.style.cssText = v;
+    else if (k in el) el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.flat(Infinity).filter(k => k != null && k !== false));
+  if (value !== undefined) el.value = value;
+  return el;
+};
+const $ = s => document.querySelector(s);
+const fmtDate = iso => iso ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(parseISO(iso)) : '-';
+const bar = (p, green) => h('div', { class: 'bar' + (green ? ' green' : '') }, h('i', { style: `width:${Math.round((p ?? 0) * 100)}%` }));
+const starsRO = n => h('span', { class: 'stars ro' }, [1, 2, 3, 4, 5].map(i => h('button', { class: i <= Math.round(n ?? 0) ? 'on' : '', tabIndex: -1 }, '★')));
+const badge = st => h('span', { class: 'badge ' + st.replace(/\s/g, '') .replace('RenewSoon', 'Renew') }, STATUS_AR[st] ?? st);
+function toast(msg, type = '') {
+  const t = h('div', { class: 'toast ' + type }, msg); $('#toasts').append(t); setTimeout(() => t.remove(), 3600);
+}
+
+/* ----------------------------- state & API ----------------------------- */
+const LS = { url: 'mav_url', pin: 'mav_pin', cache: 'mav_cache' };
+const cfg = { url: localStorage.getItem(LS.url) || DEFAULT_URL, pin: localStorage.getItem(LS.pin) || '' };
+let db = null, calc = null, busy = false;
+
+async function api(action, payload = {}) {
+  if (!cfg.url) throw new Error('اربط الصفحة بالشيت الأول من ⚙');
+  const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ action, ...payload, key: cfg.pin }) });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'حصل خطأ');
+  return json.data;
+}
+function setData(raw) {
+  db = normalize(raw); calc = compute(db);
+  try { localStorage.setItem(LS.cache, JSON.stringify(raw)); } catch { /* storage full: ignore */ }
+}
+async function load(showToast = false) {
+  const b = $('#btnSync'); b.classList.add('spin');
+  try { setData(await api('all')); if (showToast) toast('اتحدّث ✓', 'ok'); }
+  catch (e) { toast(e.message, 'err'); }
+  finally { b.classList.remove('spin'); route(); }
+}
+async function send(action, payload, okMsg) {
+  if (busy) return false; busy = true;
+  try { setData(await api(action, payload)); toast(okMsg || 'اتسجل ✓', 'ok'); return true; }
+  catch (e) { toast(e.message, 'err'); return false; }
+  finally { busy = false; }
+}
+
+/* ----------------------------- routing ----------------------------- */
+const NAV = [['#/', '▦', 'الرئيسية'], ['#/session', '✎', 'سيشن'], ['#/student', '＋', 'طالب جديد'], ['#/students', '☰', 'الطلاب'], ['#/groups', '▤', 'الجروبات'], ['#/payments', '£', 'المدفوعات']];
+function buildNav() {
+  const mk = (cls, withIcon) => NAV.map(([href, ic, label]) => h('a', { href, dataset: { href } }, withIcon ? [h('b', {}, ic), label] : label));
+  $('#navTop').replaceChildren(...mk('', false));
+  $('#navBottom').replaceChildren(...mk('', true));
+}
+function route() {
+  const [path, qs] = (location.hash || '#/').split('?');
+  const q = new URLSearchParams(qs || '');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.href === path));
+  const app = $('#app');
+  if (!cfg.url || !cfg.pin) { app.replaceChildren(viewSetup()); return; }
+  if (!db) { app.replaceChildren(h('div', { class: 'empty' }, 'جاري التحميل…')); return; }
+  const views = { '#/': viewDash, '#/session': viewSession, '#/student': viewNewStudent, '#/students': viewStudents, '#/groups': viewGroups, '#/payments': viewPayments };
+  app.replaceChildren((views[path] ?? viewDash)(q));
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+/* ----------------------------- setup / settings ----------------------------- */
+function viewSetup() {
+  const url = h('input', { value: cfg.url, placeholder: 'https://script.google.com/macros/s/.../exec', dir: 'ltr' });
+  const pin = h('input', { type: 'password', value: cfg.pin, placeholder: 'الرقم السري (PIN)', dir: 'ltr' });
+  return h('div', { class: 'card setup' }, h('h2', {}, 'ربط الصفحة بالشيت'),
+    h('p', { class: 'muted' }, 'الصق رابط الـ Web App اللي طلع من Google Apps Script، واكتب الرقم السري اللي حطيته في الكود. بيتحفظوا على جهازك بس.'),
+    h('form', { class: 'f', onSubmit: async ev => {
+      ev.preventDefault(); cfg.url = url.value.trim(); cfg.pin = pin.value.trim();
+      localStorage.setItem(LS.url, cfg.url); localStorage.setItem(LS.pin, cfg.pin);
+      try { setData(await api('all')); toast('اتربطت بنجاح ✓', 'ok'); location.hash = '#/'; route(); }
+      catch (e) { toast(e.message, 'err'); }
+    } }, h('label', { class: 'fld' }, h('span', {}, 'رابط الـ Web App'), url),
+      h('label', { class: 'fld' }, h('span', {}, 'الرقم السري'), pin),
+      h('button', { class: 'btn accent', type: 'submit' }, 'اتصال وحفظ')));
+}
+$('#btnSettings').addEventListener('click', () => { $('#app').replaceChildren(viewSetup()); });
+$('#btnSync').addEventListener('click', () => load(true));
+
+/* ----------------------------- dashboard ----------------------------- */
+const kpi = (l, v, cls = '') => h('div', { class: 'card kpi ' + cls }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v));
+function todayCard(g, label) {
+  return h('div', { class: 'card' + (g.loggedToday && label === 'today' ? ' done' : '') },
+    h('div', { class: 'row sb' }, h('span', { class: 'time' }, g.time || 'بدون ميعاد'), g.loggedToday && label === 'today' ? h('span', { class: 'badge ok' }, 'تم التسجيل ✓') : h('span', { class: 'badge wait' }, label === 'today' ? 'لسه' : 'غدًا')),
+    h('div', {}, h('b', {}, g.name)), h('div', { class: 'muted' }, `${g.course || ''} · ${g.students.map(s => s.name).join('، ')}`),
+    g.total ? h('div', {}, bar(g.progress, true), h('div', { class: 'muted' }, `${g.delivered} من ${g.total} سيشن`)) : h('div', { class: 'muted' }, `${g.delivered} سيشن اتعملت`),
+    label === 'today' ? h('a', { class: 'btn accent small', href: `#/session?group=${encodeURIComponent(g.name)}`, style: 'text-align:center;text-decoration:none' }, 'سجّل السيشن') : null);
+}
+function studentCard(s) {
+  return h('div', { class: 'card stu', onClick: () => openStudent(s.name) },
+    h('div', { class: 'top' }, h('div', {}, h('div', { class: 'name' }, s.name), h('div', { class: 'muted' }, s.course || s.group || '')), badge(s.status)),
+    h('div', {}, h('div', { class: 'meta' }, h('span', {}, 'الاشتراك'), h('span', {}, `${s.consumed} / ${s.planSessions ?? '-'} · ${pct(s.planProgress)}`)), bar(s.planProgress)),
+    h('div', { class: 'meta' }, h('span', {}, `المتبقي: ${s.remaining ?? '-'} سيشن`), h('span', {}, s.end ? 'ينتهي ' + fmtDate(s.end) : '')),
+    s.courseTotal ? h('div', {}, h('div', { class: 'meta' }, h('span', {}, 'الكورس'), h('span', {}, `${s.courseAttended} / ${s.courseTotal} · ${pct(s.courseProgress)}`)), bar(s.courseProgress, true)) : h('div', { class: 'muted' }, 'اكتب عدد سيشنات الكورس من صفحة الجروبات لإظهار تقدم الكورس'),
+    h('div', { class: 'meta' }, h('span', {}, `حضور ${pct(s.attendanceRate)} · مهام ${pct(s.taskCompletion)}`), s.avgStars != null ? starsRO(s.avgStars) : null));
+}
+function viewDash() {
+  const { stats: st, todayList, tomorrowList, months, starDist, students } = calc;
+  const maxM = Math.max(1, ...months.map(m => m.n)), maxS = Math.max(1, ...starDist.map(x => x.c));
+  const alerts = students.filter(s => s.status === 'Renew Soon');
+  const todayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  return h('div', {},
+    h('div', { class: 'grid kpis' }, kpi('الطلاب', st.total), kpi('نشط', st.active, 'good'), kpi('تجديد قريب', st.renew, 'warn'), kpi('منتهي', st.finished, 'bad'),
+      kpi('سيشنات تمت', st.held, 'info'), kpi('سيشنات الشهر', st.thisMonth, 'info'), kpi('متوسط الحضور', pct(st.attendance)), kpi('متوسط النجوم', st.stars == null ? '-' : st.stars.toFixed(1) + ' ★'),
+      kpi('إيراد السنة (ج)', Math.round(st.revenue).toLocaleString('en'))),
+    h('section', { class: 'sec' }, h('div', { class: 'sec-head' }, h('h2', {}, 'سيشنات النهاردة'), h('span', { class: 'muted' }, todayName)),
+      todayList.length ? h('div', { class: 'today' }, todayList.map(g => todayCard(g, 'today'))) : h('div', { class: 'card empty' }, 'مفيش سيشنات النهاردة حسب المواعيد. حدد مواعيد الجروبات من صفحة الجروبات.'),
+      tomorrowList.length ? h('div', { class: 'sec' }, h('h3', {}, 'بكرة'), h('div', { class: 'today' }, tomorrowList.map(g => todayCard(g, 'tomorrow')))) : null),
+    alerts.length ? h('section', { class: 'sec' }, h('h2', {}, 'تنبيهات التجديد'), h('div', { class: 'grid cards' }, alerts.map(studentCard))) : null,
+    h('section', { class: 'sec grid cols2' },
+      h('div', { class: 'card' }, h('h3', {}, 'السيشنات في آخر 6 شهور'), h('div', { class: 'chart' }, months.map(m => h('div', { class: 'col' }, h('span', {}, m.n), h('i', { style: `height:${(m.n / maxM) * 100}%` }), h('span', { class: 'muted' }, m.key.slice(5)))))),
+      h('div', { class: 'card' }, h('h3', {}, 'توزيع تقييمات النجوم'), starDist.map(x => h('div', { class: 'hbar' }, h('span', {}, '★'.repeat(x.n)), h('div', { class: 'bar' }, h('i', { style: `width:${(x.c / maxS) * 100}%` })), h('b', {}, x.c))))),
+    h('section', { class: 'sec' }, h('div', { class: 'sec-head' }, h('h2', {}, 'تقدم الطلاب في الاشتراك'), h('a', { href: '#/students', class: 'btn ghost small' }, 'عرض الكل')),
+      students.length ? h('div', { class: 'grid cards' }, students.slice().sort((a, b) => (b.planProgress ?? 0) - (a.planProgress ?? 0)).slice(0, 12).map(studentCard)) : h('div', { class: 'card empty' }, 'مفيش طلاب لسه. ابدأ بـ "طالب جديد".')));
+}
+
+/* ----------------------------- add session(s) ----------------------------- */
+function viewSession(q) {
+  const date = h('input', { type: 'date', value: q.get('date') || toISO(new Date()) });
+  const groupSel = h('select', {}, h('option', { value: '' }, '— اختر الجروب —'), calc.groups.map(g => h('option', { value: g.name }, `${g.name}${g.time ? ' · ' + g.time : ''}`)));
+  const topic = h('input', { placeholder: 'موضوع السيشن (اختياري)، مثال: Loops' });
+  const showAll = h('input', { type: 'checkbox' });
+  const list = h('div', { class: 'sess' });
+  let entries = [];
+
+  const mkEntry = s => {
+    const e = { student: s.name, att: 'Present', task: 'Done', stars: 0, tpl: '', extra: '' };
+    const attChips = h('div', { class: 'chips' }), taskChips = h('div', { class: 'chips' }), starsEl = h('div', { class: 'stars' });
+    const sel = h('select', {}, h('option', { value: '' }, '— اختر قالب تقرير (20 قالب) —'),
+      [5, 4, 3, 2, 1].map(n => h('optgroup', { label: '★'.repeat(n) + ' ' + STAR_LABEL[n] }, TEMPLATES.slice(...BANDS[n]).map((t, i) => h('option', { value: String(BANDS[n][0] + i) }, t)))));
+    const extra = h('textarea', { placeholder: 'ملاحظة إضافية (اختياري)' });
+    const detail = h('div', { class: 'sess' }, h('div', {}, h('div', { class: 'muted' }, 'التاسك'), taskChips), h('div', {}, h('div', { class: 'muted' }, 'التقييم بالنجوم'), starsEl), sel, extra);
+    const paint = () => {
+      attChips.replaceChildren(...ATT.map(([k, l]) => h('button', { type: 'button', class: 'chip ' + k, 'aria-pressed': String(e.att === k), onClick: () => { e.att = k; paint(); } }, l)));
+      taskChips.replaceChildren(...TASK.map(([k, l]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(e.task === k), onClick: () => { e.task = k; paint(); } }, l)));
+      starsEl.replaceChildren(...[1, 2, 3, 4, 5].map(i => h('button', { type: 'button', class: i <= e.stars ? 'on' : '', title: STAR_LABEL[i], onClick: () => {
+        e.stars = i; const [a, b] = BANDS[i]; if (e.tpl === '' || e.tpl < a || e.tpl >= b) { e.tpl = a; sel.value = String(a); } paint(); } }, '★')));
+      detail.classList.toggle('hide', !['Present', 'Late'].includes(e.att));
+    };
+    sel.addEventListener('change', () => { e.tpl = sel.value === '' ? '' : Number(sel.value); });
+    extra.addEventListener('input', () => { e.extra = extra.value; });
+    paint();
+    const card = h('div', { class: 'card' }, h('div', { class: 'who' }, h('b', {}, s.name), h('span', { class: 'muted' }, `المتبقي ${s.remaining ?? '-'} · ${STATUS_AR[s.status] ?? s.status}`)), attChips, detail);
+    entries.push(e); return card;
+  };
+  const fill = () => {
+    entries = [];
+    const g = calc.groups.find(x => x.name === groupSel.value);
+    const stus = showAll.checked ? calc.students : (g?.students ?? []);
+    list.replaceChildren(...(groupSel.value || showAll.checked ? stus.map(mkEntry) : [h('div', { class: 'empty card' }, 'اختار الجروب علشان تظهر أسماء الطلاب')]));
+  };
+  groupSel.addEventListener('change', fill); showAll.addEventListener('change', fill);
+  if (q.get('group')) groupSel.value = q.get('group');
+  fill();
+
+  const submit = h('button', { class: 'btn accent', type: 'button', onClick: async () => {
+    if (!date.value) return toast('اختار التاريخ', 'err');
+    if (!entries.length) return toast('مفيش طلاب', 'err');
+    for (const e of entries) if (['Present', 'Late'].includes(e.att) && !e.stars) return toast(`اختار النجوم للطالب ${e.student}`, 'err');
+    const dup = entries.filter(e => db.log.some(l => l.student === e.student && l.date === date.value));
+    if (dup.length && !confirm(`فيه سيشن متسجلة في نفس اليوم لـ: ${dup.map(d => d.student).join('، ')}\nتكمل برضه؟`)) return;
+    const rows = entries.map(e => {
+      const attended = ['Present', 'Late'].includes(e.att);
+      return { date: date.value, student: e.student, att: e.att, task: attended ? e.task : '', perf: attended ? STAR_TO_PERF[e.stars] : '',
+        topic: topic.value.trim(), note: attended && e.tpl !== '' ? TEMPLATES[e.tpl] : '', extra: e.extra.trim(), stars: attended ? e.stars : '' };
+    });
+    submit.disabled = true;
+    if (await send('addSessions', { rows }, `اتسجل ${rows.length} سطر ✓`)) location.hash = '#/'; else submit.disabled = false;
+  } }, 'حفظ السيشن');
+
+  return h('div', { class: 'grid' }, h('h2', {}, 'تسجيل سيشن'),
+    h('div', { class: 'card two' }, h('label', { class: 'fld' }, h('span', {}, 'التاريخ'), date), h('label', { class: 'fld' }, h('span', {}, 'الجروب'), groupSel), h('label', { class: 'fld' }, h('span', {}, 'موضوع السيشن'), topic),
+      h('label', { class: 'row' }, showAll, h('span', { class: 'muted' }, 'إظهار كل الطلاب (مش بس طلاب الجروب)'))),
+    list, h('div', {}, submit));
+}
+
+/* ----------------------------- new student ----------------------------- */
+const planOpts = () => db.plans.map(p => h('option', { value: p.name }, `${p.name} (${p.sessions} سيشن)`));
+const methods = ['Cash', 'Vodafone Cash', 'InstaPay', 'Bank Transfer', 'Card'];
+function viewNewStudent() {
+  const f = {
+    name: h('input', { required: true, placeholder: 'اسم الطالب' }), sp: h('input', { type: 'tel', placeholder: 'تليفون الطالب (اختياري)' }),
+    pn: h('input', { placeholder: 'اسم ولي الأمر' }), pp: h('input', { type: 'tel', placeholder: '01xxxxxxxxx' }),
+    group: h('select', { required: true }, h('option', { value: '' }, '— اختر الجروب —'), db.groups.map(g => h('option', { value: g.name }, g.name))),
+    plan: h('select', { required: true }, planOpts()), start: h('input', { type: 'date', value: toISO(new Date()), required: true }),
+    amount: h('input', { type: 'number', min: 0, placeholder: 'المبلغ المدفوع (اختياري)' }), method: h('select', {}, methods.map(m => h('option', { value: m }, m)))
+  };
+  const fld = (l, el) => h('label', { class: 'fld' }, h('span', {}, l), el);
+  return h('div', { class: 'grid' }, h('h2', {}, 'طالب جديد'),
+    h('form', { class: 'card f', onSubmit: async ev => {
+      ev.preventDefault();
+      const name = f.name.value.trim();
+      if (db.students.some(s => s.name === name)) return toast('الاسم موجود قبل كده، أضف حرف أو رقم يميزه', 'err');
+      const payment = Number(f.amount.value) > 0 ? { date: f.start.value, student: name, plan: f.plan.value, amount: Number(f.amount.value), method: f.method.value, note: '' } : null;
+      const ok = await send('addStudent', { student: { name, studentPhone: f.sp.value.trim(), parentName: f.pn.value.trim(), parentPhone: f.pp.value.trim(), group: f.group.value, plan: f.plan.value, start: f.start.value }, payment }, 'اتضاف الطالب ✓');
+      if (ok) location.hash = '#/students';
+    } }, h('div', { class: 'two' }, fld('اسم الطالب', f.name), fld('تليفون الطالب', f.sp), fld('اسم ولي الأمر', f.pn), fld('تليفون ولي الأمر', f.pp),
+      fld('الجروب', f.group), fld('الاشتراك', f.plan), fld('تاريخ بداية الاشتراك', f.start)),
+      h('div', { class: 'two' }, fld('دفع الاشتراك', f.amount), fld('طريقة الدفع', f.method)),
+      h('div', { class: 'muted' }, db.groups.length ? 'لو الجروب مش موجود أضفه من صفحة الجروبات الأول.' : 'مفيش جروبات لسه، أضف جروب من صفحة الجروبات الأول.'),
+      h('button', { class: 'btn accent', type: 'submit' }, 'حفظ الطالب')));
+}
+
+/* ----------------------------- students list + detail ----------------------------- */
+function viewStudents() {
+  const search = h('input', { placeholder: 'بحث بالاسم…', type: 'search' });
+  const st = h('select', {}, h('option', { value: '' }, 'كل الحالات'), Object.entries(STATUS_AR).map(([k, v]) => h('option', { value: k }, v)));
+  const list = h('div', { class: 'grid cards' });
+  const paint = () => {
+    const q = search.value.trim().toLowerCase();
+    const rows = calc.students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.group.toLowerCase().includes(q)) && (!st.value || s.status === st.value));
+    list.replaceChildren(...(rows.length ? rows.map(studentCard) : [h('div', { class: 'card empty' }, 'مفيش نتائج')]));
+  };
+  search.addEventListener('input', paint); st.addEventListener('change', paint); paint();
+  return h('div', {}, h('div', { class: 'sec-head' }, h('h2', {}, `الطلاب (${calc.students.length})`), h('a', { href: '#/student', class: 'btn accent small' }, '＋ طالب جديد')),
+    h('div', { class: 'two', style: 'margin-bottom:12px' }, search, st), list);
+}
+function openStudent(name) {
+  const s = calc.students.find(x => x.name === name); if (!s) return;
+  const dlg = $('#dlg');
+  const text = reportText(s);
+  const wa = normPhone(s.parentPhone);
+  const hist = s.rows.slice().reverse().slice(0, 12);
+  const plan = h('select', {}, planOpts()); plan.value = s.plan;
+  const start = h('input', { type: 'date', value: toISO(new Date()) });
+  const amount = h('input', { type: 'number', min: 0, placeholder: 'المبلغ (اختياري)' });
+  const pp = h('input', { type: 'tel', value: s.parentPhone || '' }), sp = h('input', { type: 'tel', value: s.studentPhone || '' }), pn = h('input', { value: s.parentName || '' });
+  const manual = h('select', {}, h('option', { value: '' }, 'تلقائي'), h('option', { value: 'Frozen' }, 'متوقف مؤقتًا'), h('option', { value: 'Dropped' }, 'انسحب')); manual.value = s.manual || '';
+  dlg.replaceChildren(h('div', { class: 'dlg' },
+    h('div', { class: 'row sb' }, h('h2', { style: 'margin:0' }, s.name), badge(s.status)),
+    h('div', { class: 'muted' }, `${s.course || '-'} · ${s.group} · ${s.plan}`),
+    h('div', { class: 'grid two' }, kpi('الاشتراك', `${s.consumed}/${s.planSessions ?? '-'}`), kpi('المتبقي', s.remaining ?? '-', 'warn'), kpi('الحضور', pct(s.attendanceRate), 'good'), kpi('المهام', pct(s.taskCompletion), 'info')),
+    h('div', {}, h('div', { class: 'meta row sb' }, h('span', {}, 'تقدم الاشتراك'), h('b', {}, pct(s.planProgress))), bar(s.planProgress),
+      h('div', { class: 'muted' }, `من ${fmtDate(s.start)} إلى ${fmtDate(s.end)}${s.daysLeft != null ? ' · باقي ' + s.daysLeft + ' يوم' : ''}`)),
+    s.courseTotal ? h('div', {}, h('div', { class: 'meta row sb' }, h('span', {}, 'تقدم الكورس'), h('b', {}, `${s.courseAttended}/${s.courseTotal} · ${pct(s.courseProgress)}`)), bar(s.courseProgress, true)) : null,
+    h('h3', {}, 'آخر السيشنات'),
+    hist.length ? h('div', { class: 'scroll' }, h('table', {}, h('tr', {}, ['التاريخ', 'الحضور', 'النجوم', 'التاسك', 'الملاحظة'].map(t => h('th', {}, t))),
+      hist.map(r => h('tr', {}, h('td', {}, fmtDate(r.date)), h('td', {}, (ATT.find(a => a[0] === r.att) ?? [0, r.att])[1]), h('td', {}, r.stars ? starsRO(r.stars) : '-'), h('td', {}, (TASK.find(a => a[0] === r.task) ?? [0, r.task || '-'])[1]),
+        h('td', { style: 'white-space:normal;min-width:180px' }, r.note || r.extra || ''))))) : h('div', { class: 'muted' }, 'مفيش سيشنات لسه'),
+    h('h3', {}, 'رسالة ولي الأمر'), h('div', { class: 'note-box' }, text),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', onClick: () => navigator.clipboard.writeText(text).then(() => toast('اتنسخت ✓', 'ok')) }, 'نسخ'),
+      wa ? h('a', { class: 'btn accent small', target: '_blank', rel: 'noopener', style: 'text-decoration:none', href: `https://wa.me/${wa}?text=${encodeURIComponent(text)}` }, 'إرسال واتساب') : h('span', { class: 'muted' }, 'اكتب تليفون ولي الأمر لتفعيل واتساب')),
+    h('h3', {}, 'تجديد الاشتراك'),
+    h('div', { class: 'two' }, h('label', { class: 'fld' }, h('span', {}, 'الاشتراك الجديد'), plan), h('label', { class: 'fld' }, h('span', {}, 'تاريخ البداية'), start), h('label', { class: 'fld' }, h('span', {}, 'دفع'), amount)),
+    h('div', {}, h('button', { class: 'btn small', onClick: async () => {
+      if (!confirm('تجديد الاشتراك هيبدأ عدّاد جديد من تاريخ البداية. تكمل؟')) return;
+      const payment = Number(amount.value) > 0 ? { date: start.value, student: s.name, plan: plan.value, amount: Number(amount.value), method: 'Cash', note: 'تجديد' } : null;
+      if (await send('renew', { student: s.name, plan: plan.value, start: start.value, payment }, 'اتجدد ✓')) { dlg.close(); route(); }
+    } }, 'تجديد')),
+    h('h3', {}, 'تعديل البيانات'),
+    h('div', { class: 'two' }, h('label', { class: 'fld' }, h('span', {}, 'ولي الأمر'), pn), h('label', { class: 'fld' }, h('span', {}, 'تليفون ولي الأمر'), pp), h('label', { class: 'fld' }, h('span', {}, 'تليفون الطالب'), sp), h('label', { class: 'fld' }, h('span', {}, 'الحالة'), manual)),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', onClick: async () => {
+      if (await send('update', { table: 'students', id: s.name, fields: { parentName: pn.value.trim(), parentPhone: pp.value.trim(), studentPhone: sp.value.trim(), manual: manual.value } }, 'اتحفظ ✓')) { dlg.close(); route(); }
+    } }, 'حفظ التعديل'), h('button', { class: 'btn ghost small', onClick: () => dlg.close() }, 'إغلاق'))));
+  dlg.showModal();
+}
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); });
+
+/* ----------------------------- groups & courses ----------------------------- */
+function viewGroups() {
+  const courseSel = h('select', {}, h('option', { value: '' }, '— الكورس —'), db.courses.map(c => h('option', { value: c.name }, c.name)));
+  const g = { name: h('input', { placeholder: 'اسم الجروب (فريد)' }), type: h('select', {}, h('option', { value: 'Group' }, 'Group (جماعي)'), h('option', { value: 'Private' }, 'Private (فردي)')),
+    start: h('input', { type: 'date', value: toISO(new Date()) }), time: h('input', { type: 'time' }) };
+  const dayBtns = Object.keys(DAYS).sort((a, b) => ((DAYS[a] + 1) % 7) - ((DAYS[b] + 1) % 7)).map(k => ({ k, on: false }));
+  const dayEl = h('div', { class: 'chips' });
+  const paintDays = () => dayEl.replaceChildren(...dayBtns.map(d => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(d.on), onClick: () => { d.on = !d.on; paintDays(); } }, DAY_AR[d.k])));
+  paintDays();
+  const fld = (l, el) => h('label', { class: 'fld' }, h('span', {}, l), el);
+  const cName = h('input', { placeholder: 'اسم الكورس' }), cTotal = h('input', { type: 'number', min: 1, placeholder: 'عدد سيشنات الكورس' }), cTrainer = h('input', { placeholder: 'المدرب' });
+  const cLevel = h('select', {}, ['', 'Beginner', 'Intermediate', 'Advanced'].map(l => h('option', { value: l }, l || 'المستوى')));
+  return h('div', { class: 'grid' },
+    h('h2', {}, 'الجروبات'),
+    h('div', { class: 'card scroll' }, h('table', {}, h('tr', {}, ['الجروب', 'الكورس', 'النوع', 'المواعيد', 'الميعاد', 'التقدم', ''].map(t => h('th', {}, t))),
+      calc.groups.map(x => h('tr', {}, h('td', {}, x.name), h('td', {}, x.course), h('td', {}, x.type), h('td', {}, x.days.length ? x.days.map(d => DAY_AR[Object.keys(DAYS).find(k => DAYS[k] === d)]).join(' و ') : '-'), h('td', {}, x.time || '-'),
+        h('td', { style: 'min-width:120px' }, x.total ? h('div', {}, bar(x.progress, true), h('span', { class: 'muted' }, `${x.delivered}/${x.total}`)) : `${x.delivered} سيشن`),
+        h('td', {}, h('button', { class: 'btn ghost small', onClick: () => editGroup(x) }, 'تعديل')))))),
+    h('form', { class: 'card f', onSubmit: async ev => {
+      ev.preventDefault();
+      const days = dayBtns.filter(d => d.on).map(d => d.k);
+      if (!g.name.value.trim() || !courseSel.value) return toast('اكتب اسم الجروب واختار الكورس', 'err');
+      if (await send('addGroup', { group: { name: g.name.value.trim(), course: courseSel.value, type: g.type.value, schedule: days.join(' & '), start: g.start.value, time: g.time.value } }, 'اتضاف الجروب ✓')) route();
+    } }, h('h3', {}, 'جروب جديد'), h('div', { class: 'two' }, fld('اسم الجروب', g.name), fld('الكورس', courseSel), fld('النوع', g.type), fld('تاريخ البداية', g.start), fld('الميعاد', g.time)),
+      h('div', {}, h('div', { class: 'muted' }, 'أيام السيشن الثابتة'), dayEl), h('button', { class: 'btn accent', type: 'submit' }, 'إضافة جروب')),
+    h('h2', { style: 'margin-top:10px' }, 'الكورسات'),
+    h('div', { class: 'card scroll' }, h('table', {}, h('tr', {}, ['الكورس', 'المستوى', 'سيشنات الكورس', 'المدرب', ''].map(t => h('th', {}, t))),
+      db.courses.map(c => h('tr', {}, h('td', {}, c.name), h('td', {}, c.level || '-'), h('td', {}, c.total ?? 'مش متحدد'), h('td', {}, c.trainer || '-'), h('td', {}, h('button', { class: 'btn ghost small', onClick: () => editCourse(c) }, 'تعديل')))))),
+    h('form', { class: 'card f', onSubmit: async ev => {
+      ev.preventDefault(); if (!cName.value.trim()) return toast('اكتب اسم الكورس', 'err');
+      if (await send('addCourse', { course: { name: cName.value.trim(), level: cLevel.value, total: cTotal.value, trainer: cTrainer.value.trim() } }, 'اتضاف الكورس ✓')) route();
+    } }, h('h3', {}, 'كورس جديد'), h('div', { class: 'two' }, fld('اسم الكورس', cName), fld('عدد السيشنات', cTotal), fld('المستوى', cLevel), fld('المدرب', cTrainer)), h('button', { class: 'btn accent', type: 'submit' }, 'إضافة كورس')));
+}
+function editGroup(x) {
+  const dlg = $('#dlg');
+  const on = new Set(x.days);
+  const order = Object.keys(DAYS).sort((a, b) => ((DAYS[a] + 1) % 7) - ((DAYS[b] + 1) % 7));
+  const dayEl = h('div', { class: 'chips' });
+  const paint = () => dayEl.replaceChildren(...order.map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on.has(DAYS[k])), onClick: () => { on.has(DAYS[k]) ? on.delete(DAYS[k]) : on.add(DAYS[k]); paint(); } }, DAY_AR[k])));
+  paint();
+  const time = h('input', { type: 'time', value: x.time });
+  dlg.replaceChildren(h('div', { class: 'dlg' }, h('h2', { style: 'margin:0' }, x.name), h('div', { class: 'muted' }, 'تعديل المواعيد الثابتة'), dayEl,
+    h('label', { class: 'fld' }, h('span', {}, 'الميعاد'), time),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', onClick: async () => {
+      const schedule = order.filter(k => on.has(DAYS[k])).join(' & ');
+      if (await send('update', { table: 'groups', id: x.name, fields: { schedule, time: time.value } }, 'اتحفظ ✓')) { dlg.close(); route(); }
+    } }, 'حفظ'), h('button', { class: 'btn ghost small', onClick: () => dlg.close() }, 'إغلاق'))));
+  dlg.showModal();
+}
+function editCourse(c) {
+  const dlg = $('#dlg');
+  const total = h('input', { type: 'number', min: 1, value: c.total ?? '' }), trainer = h('input', { value: c.trainer || '' });
+  const level = h('select', {}, ['', 'Beginner', 'Intermediate', 'Advanced'].map(l => h('option', { value: l }, l || '-'))); level.value = c.level || '';
+  dlg.replaceChildren(h('div', { class: 'dlg' }, h('h2', { style: 'margin:0' }, c.name),
+    h('label', { class: 'fld' }, h('span', {}, 'عدد سيشنات الكورس كله'), total), h('label', { class: 'fld' }, h('span', {}, 'المستوى'), level), h('label', { class: 'fld' }, h('span', {}, 'المدرب'), trainer),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', onClick: async () => {
+      if (await send('update', { table: 'courses', id: c.name, fields: { total: total.value, level: level.value, trainer: trainer.value.trim() } }, 'اتحفظ ✓')) { dlg.close(); route(); }
+    } }, 'حفظ'), h('button', { class: 'btn ghost small', onClick: () => dlg.close() }, 'إغلاق'))));
+  dlg.showModal();
+}
+
+/* ----------------------------- payments ----------------------------- */
+function viewPayments() {
+  const stu = h('select', {}, h('option', { value: '' }, '— الطالب —'), db.students.map(s => h('option', { value: s.name }, s.name)));
+  const plan = h('select', {}, planOpts()), date = h('input', { type: 'date', value: toISO(new Date()) }), amount = h('input', { type: 'number', min: 1, placeholder: 'المبلغ' });
+  const method = h('select', {}, methods.map(m => h('option', { value: m }, m))), note = h('input', { placeholder: 'ملاحظة (اختياري)' });
+  const fld = (l, el) => h('label', { class: 'fld' }, h('span', {}, l), el);
+  const rows = db.payments.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30);
+  return h('div', { class: 'grid' }, h('h2', {}, 'المدفوعات'),
+    h('form', { class: 'card f', onSubmit: async ev => {
+      ev.preventDefault(); if (!stu.value || !(Number(amount.value) > 0)) return toast('اختار الطالب واكتب المبلغ', 'err');
+      if (await send('addPayment', { payment: { date: date.value, student: stu.value, plan: plan.value, amount: Number(amount.value), method: method.value, note: note.value.trim() } }, 'اتسجلت الدفعة ✓')) route();
+    } }, h('div', { class: 'two' }, fld('الطالب', stu), fld('الاشتراك', plan), fld('التاريخ', date), fld('المبلغ', amount), fld('الطريقة', method), fld('ملاحظة', note)), h('button', { class: 'btn accent', type: 'submit' }, 'تسجيل دفعة')),
+    h('div', { class: 'card scroll' }, h('h3', {}, 'آخر الدفعات'), rows.length ? h('table', {}, h('tr', {}, ['التاريخ', 'الطالب', 'الاشتراك', 'المبلغ', 'الطريقة'].map(t => h('th', {}, t))),
+      rows.map(p => h('tr', {}, h('td', {}, fmtDate(p.date)), h('td', {}, p.student), h('td', {}, p.plan), h('td', {}, (p.amount ?? 0).toLocaleString('en')), h('td', {}, p.method)))) : h('div', { class: 'empty' }, 'مفيش مدفوعات')));
+}
+
+/* ----------------------------- boot ----------------------------- */
+buildNav();
+try { const c = localStorage.getItem(LS.cache); if (c && cfg.url) setData(JSON.parse(c)); } catch { /* ignore */ }
+route();
+if (cfg.url && cfg.pin) load();
+</script>
+</body>
+</html>
